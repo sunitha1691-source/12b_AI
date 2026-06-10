@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AI Skills in Economics – Crossword Competition</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;600;700&family=Source+Code+Pro:wght@600&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+:root{
+  --nb:#003366;--nbm:#0055a5;--nbl:#1a7fc1;--nbp:#ddeeff;
+  --wh:#ffffff;--gold:#f0b429;--goldl:#ffe082;
+  --td:#001a33;--correct:#0a7c3e;--wrong:#b81c1c;
+  --cs:36px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Inter',sans-serif;background:linear-gradient(135deg,#003366 0%,#0055a5 45%,#c0daf5 100%);min-height:100vh;color:var(--td);}
+
+/* HEADER */
+.hdr{background:linear-gradient(90deg,#001a4d 0%,#003d99 55%,#0055cc 100%);padding:16px 24px 12px;text-align:center;border-bottom:4px solid var(--gold);}
+.hdr-school{font-family:'Playfair Display',serif;font-size:.9rem;letter-spacing:2.5px;color:var(--goldl);text-transform:uppercase;margin-bottom:4px;}
+.hdr-title{font-family:'Playfair Display',serif;font-size:2rem;font-weight:900;color:#fff;line-height:1.1;}
+.hdr-sub{font-size:.75rem;color:#a8d4f5;letter-spacing:1.5px;text-transform:uppercase;margin:4px 0 8px;}
+.tags{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;}
+.tag{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#e0f0ff;font-size:.68rem;padding:3px 9px;border-radius:20px;letter-spacing:1px;text-transform:uppercase;}
+
+/* FORM */
+#studentForm{max-width:460px;margin:36px auto 0;background:rgba(255,255,255,.97);border-radius:14px;padding:30px 34px;box-shadow:0 8px 40px rgba(0,20,70,.35);}
+#studentForm h2{font-family:'Playfair Display',serif;font-size:1.45rem;color:var(--nb);margin-bottom:16px;text-align:center;}
+.fg{margin-bottom:16px;}
+.fg label{display:block;font-weight:700;font-size:.8rem;color:var(--nb);margin-bottom:5px;text-transform:uppercase;letter-spacing:.8px;}
+.fg input,.fg select{width:100%;padding:10px 13px;border:2px solid #b0c8e8;border-radius:8px;font-size:.97rem;color:var(--td);background:#f4f9ff;outline:none;transition:border-color .2s;}
+.fg input:focus{border-color:var(--nbm);}
+.btn-start{width:100%;background:linear-gradient(90deg,#003366,#0055a5);color:#fff;font-size:1rem;font-weight:700;padding:13px;border:none;border-radius:9px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:opacity .2s;}
+.btn-start:hover{opacity:.87;}
+
+/* GAME */
+#gameArea{display:none;padding:20px 14px 56px;}
+.ginner{max-width:1080px;margin:0 auto;}
+.sbadge{background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.35);border-radius:9px;padding:9px 18px;color:#fff;font-size:.88rem;display:inline-flex;gap:18px;margin-bottom:18px;flex-wrap:wrap;}
+.sbadge strong{color:var(--goldl);}
+.gcols{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start;}
+@media(max-width:800px){.gcols{grid-template-columns:1fr;}}
+
+/* GRID */
+.gwrap{background:rgba(255,255,255,.97);border-radius:12px;padding:14px;box-shadow:0 6px 28px rgba(0,20,70,.3);overflow-x:auto;}
+#cGrid{display:grid;gap:2px;width:max-content;}
+.cell{width:var(--cs);height:var(--cs);background:#fff;border:2px solid #003366;position:relative;display:flex;align-items:center;justify-content:center;}
+.cell.blk{background:#001a33;border-color:#001a33;}
+.cell input{width:100%;height:100%;border:none;outline:none;background:transparent;text-align:center;font-family:'Source Code Pro',monospace;font-size:1rem;font-weight:600;color:var(--td);text-transform:uppercase;cursor:pointer;padding:0;caret-color:transparent;}
+.cell input.hl{background:#cce4ff;}
+.cell input.ac{background:#80c0ff;}
+.cnum{position:absolute;top:1px;left:2px;font-size:.48rem;font-weight:700;color:var(--nb);line-height:1;pointer-events:none;}
+.cell input.ok{background:#c6f0d8!important;color:var(--correct);}
+.cell input.err{background:#ffd6d6!important;color:var(--wrong);}
+.cell input.rev{background:#e8f0ff!important;color:#446;opacity:.7;}
+
+/* CLUES */
+.cpanel{background:rgba(255,255,255,.97);border-radius:12px;padding:16px 18px;box-shadow:0 6px 28px rgba(0,20,70,.3);max-height:590px;overflow-y:auto;}
+.cpanel h3{font-family:'Playfair Display',serif;font-size:1.05rem;color:var(--nb);border-bottom:2px solid var(--gold);padding-bottom:5px;margin-bottom:10px;}
+.ci{display:flex;gap:7px;padding:5px 7px;border-radius:5px;margin-bottom:2px;cursor:pointer;transition:background .15s;font-size:.8rem;line-height:1.35;}
+.ci:hover{background:#ddeeff;}
+.ci.act{background:#b3d4ff;font-weight:600;}
+.cn{font-weight:700;color:var(--nb);min-width:24px;font-family:'Source Code Pro',monospace;font-size:.75rem;}
+.ct{color:#002244;}
+
+/* CONTROLS */
+.ctrls{margin-top:18px;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;}
+.btn{padding:11px 26px;border-radius:8px;font-size:.9rem;font-weight:700;border:none;cursor:pointer;letter-spacing:.8px;text-transform:uppercase;transition:opacity .18s,transform .12s;}
+.btn:hover{opacity:.87;transform:translateY(-1px);}
+.bsub{background:linear-gradient(90deg,#003366,#0055a5);color:#fff;}
+.bclr{background:#fff;color:var(--nb);border:2px solid var(--nb);}
+
+/* RESULTS */
+#resultsArea{display:none;padding:28px 14px 56px;}
+.rcard{max-width:660px;margin:0 auto;background:rgba(255,255,255,.97);border-radius:16px;padding:34px 38px;box-shadow:0 8px 38px rgba(0,20,70,.35);text-align:center;}
+.rcard h2{font-family:'Playfair Display',serif;font-size:1.9rem;color:var(--nb);margin-bottom:6px;}
+.srow{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:20px 0 16px;}
+.sbox{background:var(--nbp);border-radius:10px;padding:14px 20px;min-width:100px;}
+.sbox .val{font-size:2.1rem;font-weight:700;font-family:'Playfair Display',serif;color:var(--nb);}
+.sbox .lbl{font-size:.7rem;color:#446;text-transform:uppercase;letter-spacing:1px;}
+.rnk{display:inline-block;background:linear-gradient(135deg,#003366,#0088cc);color:#fff;font-size:1.2rem;font-weight:700;padding:9px 28px;border-radius:28px;margin:8px 0 16px;font-family:'Playfair Display',serif;letter-spacing:1px;border:2px solid var(--gold);}
+.bcert{background:linear-gradient(90deg,#003366,#0055a5);color:#fff;margin-top:12px;}
+.bback{display:inline-block;margin:10px auto 0;background:rgba(255,255,255,.14);color:#fff;border:2px solid rgba(255,255,255,.38);padding:8px 22px;border-radius:7px;cursor:pointer;font-size:.84rem;font-weight:600;letter-spacing:.8px;text-transform:uppercase;transition:background .2s;}
+.bback:hover{background:rgba(255,255,255,.24);}
+
+/* CERT */
+#certArea{display:none;padding:28px 14px 56px;}
+#certificate{max-width:820px;margin:0 auto;background:linear-gradient(160deg,#ddeeff 0%,#ffffff 52%,#ddeeff 100%);border:7px double var(--nb);border-radius:4px;padding:44px 52px;position:relative;font-family:'Inter',sans-serif;box-shadow:0 10px 50px rgba(0,20,70,.35);}
+.cc{position:absolute;width:55px;height:55px;border-color:var(--gold);border-style:solid;}
+.cc.tl{top:9px;left:9px;border-width:4px 0 0 4px;}
+.cc.tr{top:9px;right:9px;border-width:4px 4px 0 0;}
+.cc.bl{bottom:9px;left:9px;border-width:0 0 4px 4px;}
+.cc.br{bottom:9px;right:9px;border-width:0 4px 4px 0;}
+.cwm{position:absolute;bottom:60px;left:50%;transform:translateX(-50%);font-size:4.5rem;color:rgba(0,51,102,.05);font-family:'Playfair Display',serif;font-weight:900;pointer-events:none;white-space:nowrap;letter-spacing:5px;}
+.csch{font-family:'Playfair Display',serif;font-size:.78rem;letter-spacing:2.5px;color:var(--nbm);text-transform:uppercase;text-align:center;margin-bottom:5px;}
+.clrow{text-align:center;margin-bottom:8px;}
+.clc{display:inline-flex;align-items:center;justify-content:center;width:58px;height:58px;border-radius:50%;background:var(--nb);color:var(--gold);font-size:1.5rem;font-family:'Playfair Display',serif;font-weight:900;}
+.ctitle{font-family:'Playfair Display',serif;font-size:2.2rem;font-weight:900;color:var(--nb);text-align:center;letter-spacing:2px;line-height:1.1;margin-bottom:3px;}
+.csub{text-align:center;font-size:.72rem;letter-spacing:2.5px;color:var(--nbl);text-transform:uppercase;margin-bottom:18px;}
+.cdiv{border:none;height:3px;background:linear-gradient(90deg,transparent,var(--gold),var(--nb),var(--gold),transparent);margin:12px 0;}
+.cpre{text-align:center;font-size:.88rem;color:#334466;margin-bottom:3px;font-style:italic;}
+.cname{font-family:'Playfair Display',serif;font-size:2.6rem;font-weight:900;color:var(--nb);text-align:center;letter-spacing:1px;margin:8px 0 4px;}
+.ccls{text-align:center;font-size:.88rem;color:#334466;margin-bottom:12px;}
+.cbody{text-align:center;font-size:.92rem;color:#222f44;line-height:1.6;margin:0 30px 12px;}
+.cscores{display:flex;justify-content:center;gap:26px;flex-wrap:wrap;margin:14px 0;}
+.csi{text-align:center;background:rgba(0,51,102,.06);border-radius:9px;padding:9px 18px;min-width:82px;}
+.csi .csv{font-size:1.6rem;font-weight:700;color:var(--nb);font-family:'Playfair Display',serif;}
+.csi .csl{font-size:.65rem;color:#446;text-transform:uppercase;letter-spacing:1px;}
+.crnk{text-align:center;font-size:1rem;font-weight:700;color:var(--nbm);margin:8px 0 18px;}
+.cftr{display:flex;justify-content:space-between;align-items:flex-end;margin-top:22px;padding-top:16px;border-top:1.5px solid #b0c8e8;}
+.csig{text-align:center;}
+.csig .sl{width:130px;height:1.5px;background:var(--nb);margin:0 auto 4px;}
+.csig .slbl{font-size:.68rem;color:#446;text-transform:uppercase;letter-spacing:1px;}
+.bdl{display:block;margin:20px auto 0;background:linear-gradient(90deg,#003366,#0055a5);color:#fff;font-size:.95rem;font-weight:700;padding:12px 34px;border:none;border-radius:9px;cursor:pointer;letter-spacing:1px;text-transform:uppercase;transition:opacity .2s;}
+.bdl:hover{opacity:.86;}
+.cpanel::-webkit-scrollbar{width:5px;}
+.cpanel::-webkit-scrollbar-thumb{background:#b0c8e8;border-radius:4px;}
+</style>
+</head>
+<body>
+
+<div class="hdr">
+  <div class="hdr-school">✦ Rathinam International Public School ✦</div>
+  <div class="hdr-title">AI Skills in Economics</div>
+  <div class="hdr-sub">Crossword Competition — History · Economics · Geography</div>
+  <div class="tags">
+    <span class="tag">Freedom Fighters</span>
+    <span class="tag">Economic Terms</span>
+    <span class="tag">Capitals &amp; Countries</span>
+    <span class="tag">25 Questions</span>
+    <span class="tag">Vocabulary Builder</span>
+    <span class="tag">Memory Retention</span>
+  </div>
+</div>
+
+<!-- STUDENT FORM -->
+<div id="studentForm">
+  <h2>🎓 Enter Your Details</h2>
+  <div class="fg">
+    <label>Student Name</label>
+    <input type="text" id="sName" placeholder="Your Full Name" required/>
+  </div>
+  <div class="fg">
+    <label>Class / Section</label>
+    <input type="text" id="sClass" placeholder="e.g. 10 – A"/>
+  </div>
+  <button class="btn-start" onclick="startGame()">Start Crossword ▶</button>
+</div>
+
+<!-- GAME AREA -->
+<div id="gameArea">
+  <div class="ginner">
+    <div class="sbadge" id="sbadge"></div>
+    <div class="gcols">
+      <div>
+        <div class="gwrap"><div id="cGrid"></div></div>
+        <div class="ctrls">
+          <button class="btn bclr" onclick="clearAll()">Clear All</button>
+          <button class="btn bsub" onclick="submitGame()">Submit &amp; Check Answers</button>
+        </div>
+      </div>
+      <div>
+        <div class="cpanel">
+          <h3>➡ ACROSS</h3>
+          <div id="clA"></div>
+          <h3 style="margin-top:16px;">⬇ DOWN</h3>
+          <div id="clD"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="resultsArea">
+  <div class="rcard">
+    <h2>📊 Your Results</h2>
+    <div id="rInfo" style="margin-bottom:8px;font-size:.92rem;color:#334466;"></div>
+    <div class="srow" id="srow"></div>
+    <div class="rnk" id="rnkBadge"></div>
+    <p id="rMsg" style="font-size:.9rem;color:#334466;margin-bottom:14px;"></p>
+    <button class="btn bcert" onclick="showCert()">🏆 Get Certificate</button><br/>
+    <button class="bback" onclick="backGame()">← Back to Puzzle</button>
+  </div>
+</div>
+
+<!-- CERTIFICATE -->
+<div id="certArea">
+  <div id="certificate">
+    <div class="cc tl"></div><div class="cc tr"></div>
+    <div class="cc bl"></div><div class="cc br"></div>
+    <div class="cwm">RIPS</div>
+    <div class="csch">Rathinam International Public School</div>
+    <div class="clrow"><div class="clc">R</div></div>
+    <div class="ctitle">CERTIFICATE</div>
+    <div class="csub">of Achievement</div>
+    <hr class="cdiv"/>
+    <div class="cpre">This certificate is proudly presented to</div>
+    <div class="cname" id="cName">—</div>
+    <div class="ccls" id="cCls"></div>
+    <div class="cbody">for successfully participating in the <strong>AI Skills in Economics</strong> Crossword Competition covering <em>Freedom Fighters, Economic Terms, and World Capitals &amp; Countries</em>.</div>
+    <div class="cscores" id="cScores"></div>
+    <div class="crnk" id="cRnk"></div>
+    <hr class="cdiv"/>
+    <div class="cftr">
+      <div class="csig"><div class="sl"></div><div class="slbl">Class Teacher</div></div>
+      <div style="text-align:center;font-size:.68rem;color:#446;">
+        <div id="cDate"></div>
+        <div style="margin-top:4px;letter-spacing:1px;">RATHINAM INTERNATIONAL PUBLIC SCHOOL</div>
+      </div>
+      <div class="csig"><div class="sl"></div><div class="slbl">Principal</div></div>
+    </div>
+  </div>
+  <button class="bdl" onclick="dlCert()">⬇ Download Certificate</button><br/>
+  <center><button class="bback" onclick="backGame()" style="margin-top:12px;">← Back to Puzzle</button></center>
+</div>
+
+<script>
+// ========= CROSSWORD DATA (25 verified entries) =========
+const ROWS=20, COLS=20;
+
+const ENTRIES=[
+  // ACROSS (18)
+  {num:1, dir:'A',row:0, col:0, answer:'GANDHI',   clue:"Father of the Indian Nation; led India's non-violent independence movement"},
+  {num:2, dir:'A',row:0, col:8, answer:'INFLATION', clue:'General rise in price levels that erodes the purchasing power of money'},
+  {num:3, dir:'A',row:2, col:0, answer:'BOSE',      clue:'Netaji Subhash Chandra ___; formed the Azad Hind Fauj to fight British rule'},
+  {num:4, dir:'A',row:2, col:6, answer:'CAPITAL',   clue:'City that serves as the official seat of government of a country'},
+  {num:5, dir:'A',row:4, col:0, answer:'PARIS',     clue:'Capital city of France, located on the river Seine'},
+  {num:6, dir:'A',row:4, col:7, answer:'SUPPLY',    clue:'Total quantity of a good producers are willing to sell at a given price'},
+  {num:7, dir:'A',row:6, col:0, answer:'NEHRU',     clue:'First Prime Minister of independent India and prominent freedom fighter'},
+  {num:8, dir:'A',row:6, col:7, answer:'DEMAND',    clue:'Consumer willingness and ability to buy goods at various price levels'},
+  {num:9, dir:'A',row:8, col:0, answer:'TOKYO',     clue:'Capital city of Japan, one of the world\'s most populous cities'},
+  {num:10,dir:'A',row:8, col:7, answer:'TARIFF',    clue:'Tax imposed on imported goods to protect domestic industries'},
+  {num:11,dir:'A',row:10,col:0, answer:'BHAGAT',    clue:'___ Singh — revolutionary freedom fighter hanged in 1931 at just 23 years old'},
+  {num:12,dir:'A',row:10,col:8, answer:'BUDGET',    clue:'Annual government financial plan estimating national income and expenditure'},
+  {num:13,dir:'A',row:12,col:0, answer:'BRAZIL',    clue:'Largest country in South America; its capital is Brasília'},
+  {num:14,dir:'A',row:12,col:8, answer:'EXPORT',    clue:'Goods or services produced domestically and sold to another country'},
+  {num:15,dir:'A',row:14,col:0, answer:'TILAK',     clue:'Bal Gangadhar ___; called "Father of Indian Unrest" by the British rulers'},
+  {num:16,dir:'A',row:14,col:7, answer:'MARKET',    clue:'Mechanism or place where buyers and sellers interact to trade and set prices'},
+  {num:17,dir:'A',row:16,col:0, answer:'OTTAWA',    clue:'Capital city of Canada, situated in the province of Ontario'},
+  {num:18,dir:'A',row:16,col:8, answer:'IMPORT',    clue:'Goods or services purchased and brought into a country from abroad'},
+  // DOWN (7)
+  {num:19,dir:'D',row:0, col:16,answer:'NAIROBI',   clue:'Capital city of Kenya, the largest economy in East Africa'},
+  {num:20,dir:'D',row:3, col:1, answer:'TAXES',     clue:'Compulsory financial charges collected by the government from citizens and businesses'},
+  {num:21,dir:'D',row:5, col:7, answer:'GDP',       clue:'Gross Domestic Product — total monetary value of goods and services produced in a country per year'},
+  {num:22,dir:'D',row:0, col:11,answer:'LOAN',      clue:'Sum of money borrowed from a bank or individual that must be repaid with interest'},
+  {num:23,dir:'D',row:11,col:11,answer:'ROME',      clue:'Capital city of Italy, known as the "Eternal City"'},
+  {num:24,dir:'D',row:0, col:5, answer:'IRAN',      clue:'Middle Eastern country whose capital is Tehran; major oil producer'},
+  {num:25,dir:'D',row:12,col:12,answer:'RATE',      clue:'The speed or frequency at which something occurs; in economics, often refers to interest or exchange rate'},
+];
+
+// ========= GRID BUILD =========
+let gridData=[], curEntry=null, sName='', sClass='';
+
+function buildGridData(){
+  gridData=Array.from({length:ROWS},()=>Array.from({length:COLS},()=>({letter:null,num:null,eList:[]})));
+  ENTRIES.forEach(e=>{
+    for(let i=0;i<e.answer.length;i++){
+      const r=e.dir==='A'?e.row:e.row+i;
+      const c=e.dir==='A'?e.col+i:e.col;
+      gridData[r][c].letter=e.answer[i];
+      gridData[r][c].eList.push({dir:e.dir,num:e.num});
+      if(i===0&&gridData[r][c].num===null) gridData[r][c].num=e.num;
+    }
+  });
+}
+
+function startGame(){
+  sName=document.getElementById('sName').value.trim();
+  sClass=document.getElementById('sClass').value.trim();
+  if(!sName){alert('Please enter your name.');return;}
+  document.getElementById('studentForm').style.display='none';
+  document.getElementById('gameArea').style.display='block';
+  document.getElementById('sbadge').innerHTML=`<span>Student: <strong>${sName}</strong></span><span>Class: <strong>${sClass||'—'}</strong></span>`;
+  buildGridData();
+  renderGrid();
+  renderClues();
+}
+
+function renderGrid(){
+  const g=document.getElementById('cGrid');
+  g.style.gridTemplateColumns=`repeat(${COLS},var(--cs))`;
+  g.innerHTML='';
+  for(let r=0;r<ROWS;r++){
+    for(let c=0;c<COLS;c++){
+      const cell=document.createElement('div');
+      cell.className='cell';
+      cell.dataset.r=r; cell.dataset.c=c;
+      if(!gridData[r][c].letter){
+        cell.classList.add('blk');
+      } else {
+        if(gridData[r][c].num!==null){
+          const s=document.createElement('span');
+          s.className='cnum'; s.textContent=gridData[r][c].num;
+          cell.appendChild(s);
+        }
+        const inp=document.createElement('input');
+        inp.maxLength=1; inp.dataset.r=r; inp.dataset.c=c;
+        inp.autocomplete='off'; inp.spellcheck=false;
+        inp.addEventListener('keydown',onKey);
+        inp.addEventListener('click',onCellClick);
+        inp.addEventListener('input',onInput);
+        cell.appendChild(inp);
+      }
+      g.appendChild(cell);
+    }
+  }
+}
+
+function gi(r,c){
+  if(r<0||r>=ROWS||c<0||c>=COLS)return null;
+  return document.querySelector(`input[data-r="${r}"][data-c="${c}"]`);
+}
+
+function onCellClick(e){
+  const r=+e.target.dataset.r, c=+e.target.dataset.c;
+  const cell=gridData[r][c];
+  if(!cell.eList.length)return;
+  let dir=curEntry?curEntry.dir:'A';
+  const dirs=cell.eList.map(x=>x.dir);
+  // toggle dir if cell has both
+  if(dirs.includes('A')&&dirs.includes('D')){
+    // if user clicks the already-active cell, toggle
+    if(curEntry&&cell.eList.some(x=>x.dir===dir&&x.num===curEntry.num)) dir=dir==='A'?'D':'A';
+  } else {
+    dir=dirs[0];
+  }
+  const match=cell.eList.find(x=>x.dir===dir);
+  if(match) selectEntry(match.num,match.dir);
+  else selectEntry(cell.eList[0].num,cell.eList[0].dir);
+}
+
+function selectEntry(num,dir){
+  curEntry=ENTRIES.find(e=>e.num===num&&e.dir===dir);
+  if(!curEntry)return;
+  highlightEntry();
+  // focus first empty cell
+  for(let i=0;i<curEntry.answer.length;i++){
+    const r=curEntry.dir==='A'?curEntry.row:curEntry.row+i;
+    const c=curEntry.dir==='A'?curEntry.col+i:curEntry.col;
+    const inp=gi(r,c);
+    if(inp&&!inp.value){inp.focus();break;}
+    if(i===curEntry.answer.length-1) gi(curEntry.row,curEntry.col)?.focus();
+  }
+  document.querySelectorAll('.ci').forEach(el=>el.classList.remove('act'));
+  const cl=document.querySelector(`.ci[data-n="${num}"][data-d="${dir}"]`);
+  if(cl){cl.classList.add('act');cl.scrollIntoView({block:'nearest'});}
+}
+
+function highlightEntry(){
+  document.querySelectorAll('#cGrid input').forEach(i=>i.classList.remove('hl','ac'));
+  if(!curEntry)return;
+  for(let i=0;i<curEntry.answer.length;i++){
+    const r=curEntry.dir==='A'?curEntry.row:curEntry.row+i;
+    const c=curEntry.dir==='A'?curEntry.col+i:curEntry.col;
+    gi(r,c)?.classList.add('hl');
+  }
+}
+
+function onInput(e){
+  const inp=e.target;
+  const v=inp.value.replace(/[^a-zA-Z]/g,'').toUpperCase();
+  inp.value=v?v[v.length-1]:'';
+  if(inp.value&&curEntry) advance(inp);
+}
+
+function advance(inp){
+  const r=+inp.dataset.r,c=+inp.dataset.c;
+  if(curEntry.dir==='A') gi(r,c+1)?.focus();
+  else gi(r+1,c)?.focus();
+}
+
+function onKey(e){
+  const inp=e.target,r=+inp.dataset.r,c=+inp.dataset.c;
+  if(e.key==='Backspace'&&!inp.value&&curEntry){
+    if(curEntry.dir==='A') gi(r,c-1)?.focus();
+    else gi(r-1,c)?.focus();
+  }
+  if(e.key==='ArrowRight'){e.preventDefault();gi(r,c+1)?.focus();}
+  if(e.key==='ArrowLeft') {e.preventDefault();gi(r,c-1)?.focus();}
+  if(e.key==='ArrowDown') {e.preventDefault();gi(r+1,c)?.focus();}
+  if(e.key==='ArrowUp')   {e.preventDefault();gi(r-1,c)?.focus();}
+  if(e.key==='Tab'){
+    e.preventDefault();
+    if(!curEntry)return;
+    const idx=ENTRIES.indexOf(curEntry);
+    const next=ENTRIES[(idx+(e.shiftKey?ENTRIES.length-1:1))%ENTRIES.length];
+    selectEntry(next.num,next.dir);
+  }
+}
+
+function renderClues(){
+  const ac=ENTRIES.filter(e=>e.dir==='A').sort((a,b)=>a.num-b.num);
+  const dn=ENTRIES.filter(e=>e.dir==='D').sort((a,b)=>a.num-b.num);
+  function build(list,cont){
+    list.forEach(e=>{
+      const d=document.createElement('div');
+      d.className='ci'; d.dataset.n=e.num; d.dataset.d=e.dir;
+      d.innerHTML=`<span class="cn">${e.num}.</span><span class="ct">${e.clue}</span>`;
+      d.addEventListener('click',()=>selectEntry(e.num,e.dir));
+      cont.appendChild(d);
+    });
+  }
+  build(ac,document.getElementById('clA'));
+  build(dn,document.getElementById('clD'));
+}
+
+function clearAll(){
+  document.querySelectorAll('#cGrid input').forEach(i=>{
+    i.value='';
+    i.classList.remove('ok','err','rev','hl','ac');
+    i.style.opacity='';
+  });
+  curEntry=null;
+}
+
+// ========= SUBMIT =========
+function submitGame(){
+  let correct=0,wrong=0,attempted=0;
+  ENTRIES.forEach(e=>{
+    let word='',filled=false;
+    for(let i=0;i<e.answer.length;i++){
+      const r=e.dir==='A'?e.row:e.row+i;
+      const c=e.dir==='A'?e.col+i:e.col;
+      const inp=gi(r,c);
+      const v=inp?inp.value.toUpperCase():'';
+      if(v)filled=true;
+      word+=v;
+    }
+    if(filled)attempted++;
+    const isOk=word===e.answer;
+    if(filled&&isOk)correct++;
+    else if(filled&&!isOk)wrong++;
+    // reveal / color
+    for(let i=0;i<e.answer.length;i++){
+      const r=e.dir==='A'?e.row:e.row+i;
+      const c=e.dir==='A'?e.col+i:e.col;
+      const inp=gi(r,c);
+      if(!inp)continue;
+      if(filled){
+        if(isOk) inp.classList.add('ok');
+        else { inp.classList.add('err'); inp.value=e.answer[i]; }
+      } else {
+        inp.value=e.answer[i];
+        inp.classList.add('rev');
+        inp.style.opacity='0.55';
+      }
+    }
+  });
+  const pct=Math.round(correct/ENTRIES.length*100);
+  const rank=getRank(pct);
+  window._sc={correct,wrong,attempted,pct,rank,total:ENTRIES.length};
+  document.getElementById('gameArea').style.display='none';
+  document.getElementById('resultsArea').style.display='block';
+  document.getElementById('rInfo').innerHTML=`<strong>${sName}</strong> &nbsp;|&nbsp; Class: ${sClass||'—'}`;
+  document.getElementById('srow').innerHTML=`
+    <div class="sbox"><div class="val">${ENTRIES.length}</div><div class="lbl">Total</div></div>
+    <div class="sbox"><div class="val" style="color:var(--correct)">${correct}</div><div class="lbl">Correct</div></div>
+    <div class="sbox"><div class="val" style="color:var(--wrong)">${wrong}</div><div class="lbl">Wrong</div></div>
+    <div class="sbox"><div class="val">${attempted}</div><div class="lbl">Attempted</div></div>
+    <div class="sbox"><div class="val">${pct}%</div><div class="lbl">Score</div></div>`;
+  document.getElementById('rnkBadge').textContent=`🏅 Rank: ${rank}`;
+  document.getElementById('rMsg').textContent=getMsg(pct);
+}
+
+function getRank(p){
+  if(p===100)return'Grand Master 🥇';
+  if(p>=88)return'Gold 🥇';
+  if(p>=72)return'Silver 🥈';
+  if(p>=56)return'Bronze 🥉';
+  if(p>=40)return'Participant';
+  return'Keep Practising';
+}
+function getMsg(p){
+  if(p===100)return'🎉 Perfect Score! Extraordinary — you are a true Economics & History Champion!';
+  if(p>=88)return'🌟 Excellent! Your knowledge across history, economics and geography is impressive.';
+  if(p>=72)return'👍 Great effort! A little more revision will put you at the top.';
+  if(p>=56)return'📚 Good attempt! Keep reading and you will do even better next time.';
+  return'💪 Keep practising! Every attempt makes you stronger. You can do it!';
+}
+
+function showCert(){
+  document.getElementById('resultsArea').style.display='none';
+  document.getElementById('certArea').style.display='block';
+  const s=window._sc;
+  document.getElementById('cName').textContent=sName;
+  document.getElementById('cCls').textContent=`Class: ${sClass||'—'} | Rathinam International Public School`;
+  document.getElementById('cScores').innerHTML=`
+    <div class="csi"><div class="csv">${s.total}</div><div class="csl">Total</div></div>
+    <div class="csi"><div class="csv" style="color:var(--correct)">${s.correct}</div><div class="csl">Correct</div></div>
+    <div class="csi"><div class="csv" style="color:var(--wrong)">${s.wrong}</div><div class="csl">Wrong</div></div>
+    <div class="csi"><div class="csv">${s.pct}%</div><div class="csl">Score</div></div>`;
+  document.getElementById('cRnk').textContent=`🏅 Rank Awarded: ${s.rank}`;
+  document.getElementById('cDate').textContent=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+}
+
+function dlCert(){
+  const el=document.getElementById('certificate');
+  html2canvas(el,{scale:2,useCORS:true,backgroundColor:'#ddeeff'}).then(canvas=>{
+    const a=document.createElement('a');
+    a.download=`Certificate_${sName.replace(/\s+/g,'_')}.png`;
+    a.href=canvas.toDataURL('image/png');
+    a.click();
+  });
+}
+
+function backGame(){
+  document.getElementById('resultsArea').style.display='none';
+  document.getElementById('certArea').style.display='none';
+  document.getElementById('gameArea').style.display='block';
+}
+</script>
+</body>
+</html>
